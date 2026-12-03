@@ -1,9 +1,9 @@
 # LastPick documentation
 
-LastPick recommends Dota 2 position-1 heroes for a visible 4v4 draft. The web demo
-scores available carries with the preserved ISP neural network and excludes picks
-and bans. Foundation v2 supplies canonical data and leakage-safe evaluation APIs
-for the next generation of models.
+LastPick recommends Dota 2 position-1 heroes for 2v2, 3v2 and 4v4 visible drafts.
+The web demo scores available carries with the preserved ISP neural network and
+excludes picks and bans. Foundation v2 supplies canonical data and leakage-safe
+evaluation APIs for the next generation of models.
 
 ## Start here
 
@@ -12,6 +12,8 @@ for the next generation of models.
 - [ISP v1 baseline](ISP_V1.md): original experiment and saved reference results.
 - [Modeling and evaluation v2](MODELING_V2.md) covers the full 4v4 benchmark.
 - [Repo review and next steps](NEXT_STEPS.md) covers the open research questions and proposed work.
+- [Code and ML audit](../reports/ml-code-audit.md) prioritizes experiments using the completion-aware benchmark.
+- [Dota 2 role vocabulary](../reports/dota-role-guide.md) distinguishes hero capabilities, farm position, lane and draft function.
 - [Project instructions](../AGENTS.md): canonical knowledge for future Codex sessions.
 - [Web demo](../web/README.md): Flask and static export instructions.
 
@@ -62,13 +64,14 @@ Graphify is optional. From the repo root, build or refresh the local code graph:
 ```sh
 graphify extract . --code-only --max-workers 4
 graphify cluster-only . --no-label --no-viz
+graphify tree --label LastPick
 graphify path benchmark HistoricalFeatures
 graphify explain rank_candidates
 ```
 
-Read `graphify-out/GRAPH_REPORT.md` for an overview. The graph indexes source
-and tests with a local parser. The generated graph stays local, and the docs
-and data reports are read directly.
+Read `graphify-out/GRAPH_REPORT.md` for an overview or open
+`graphify-out/GRAPH_TREE.html` for a collapsible tree. These commands index
+source and tests with a local parser. The generated graph stays local.
 
 ## Anonymous collection and weekly checks
 

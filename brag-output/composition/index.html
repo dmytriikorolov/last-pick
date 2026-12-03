@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LastPick · Launch film</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/gsap.min.js"></script>
+  <script src="assets/draft.js"></script>
+</head>
+<body>
+  <main id="film" data-composition-id="lastpick" data-start="0" data-duration="21.3" data-width="1920" data-height="1080">
+    <section id="hook" class="clip shot" data-start="0" data-duration="3.27" data-track-index="0">
+      <div class="hook-inner">
+        <div class="hook-copy">
+          <div class="eyebrow">Dota 2 / Position 1</div>
+          <h1>Who’s your<br><em>last pick?</em></h1>
+        </div>
+        <div id="hook-board" class="hook-board"></div>
+      </div>
+    </section>
+
+    <section id="demo" class="clip shot" data-start="3.27" data-duration="14.2" data-track-index="0">
+      <div class="stage">
+        <div class="app">
+          <header class="app-header">
+            <div class="brand"><i class="mark"></i><span>Last<em>Pick</em></span></div>
+            <nav><span class="selected">Draft</span><span>My Dota</span></nav>
+          </header>
+          <div class="app-body">
+            <div class="page-heading">
+              <div>
+                <h2>Find your carry<em>.</em></h2>
+                <p>Pick four heroes for each side and see which carries fit the draft.</p>
+              </div>
+              <div class="controls"><span class="button" id="example-button">Example draft</span><span class="button quiet">Clear</span></div>
+            </div>
+            <div class="draft-layout">
+              <div class="draft-main">
+                <div class="teams">
+                  <section class="team allies">
+                    <header>Your team <span class="counter"><span class="empty-count">0</span><span class="full-count">4</span></span> / 4</header>
+                    <div id="ally-slots" class="slots"></div>
+                  </section>
+                  <section class="team enemies">
+                    <header>Enemy team <span class="counter"><span class="empty-count">0</span><span class="full-count">4</span></span> / 4</header>
+                    <div id="enemy-slots" class="slots"></div>
+                  </section>
+                </div>
+                <section class="panel roster">
+                  <div class="roster-heading">
+                    <h3>Hero roster</h3>
+                    <div class="controls"><span class="button selected">Pick</span><span class="button">Ban</span></div>
+                  </div>
+                  <div class="search">Search heroes</div>
+                  <div id="roster-grid" class="roster-grid"></div>
+                </section>
+              </div>
+              <section class="panel recommendations">
+                <h3>Recommended carries</h3>
+                <p>ISP model scores for this draft</p>
+                <div class="pool"><span></span>My carry pool only</div>
+                <div class="button rank" id="rank-button">Rank carries</div>
+                <p id="status">
+                  <span class="status-empty">Add four heroes to each team.</span>
+                  <span class="status-ready">Draft ready to rank.</span>
+                  <span class="status-ranked">Showing 5 ranked carries.</span>
+                </p>
+                <ol id="result-list"></ol>
+              </section>
+            </div>
+          </div>
+          <div class="cursor"><div class="cursor-tip"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="close" class="clip shot" data-start="17.47" data-duration="3.83" data-track-index="0">
+      <div class="close-inner">
+        <i class="mark close-mark"></i>
+        <h2>Last<em>Pick</em></h2>
+        <p>Find your carry.</p>
+        <div class="repo">github.com/dmytriikorolov/lastPick</div>
+      </div>
+    </section>
+
+    <audio id="music" class="clip" data-start="0" data-duration="21.3" data-track-index="1" data-volume="0.36" src="assets/music.mp3"></audio>
+    <audio id="open-hit" class="clip" data-start="3.27" data-duration="0.18" data-track-index="2" data-volume="0.30" src="assets/impact.ogg"></audio>
+    <audio id="example-click" class="clip" data-start="5.34" data-duration="0.01" data-track-index="2" data-volume="0.65" src="assets/click.ogg"></audio>
+    <audio id="rank-click" class="clip" data-start="8.74" data-duration="0.01" data-track-index="2" data-volume="0.65" src="assets/click.ogg"></audio>
+    <audio id="close-hit" class="clip" data-start="17.47" data-duration="0.18" data-track-index="2" data-volume="0.33" src="assets/impact.ogg"></audio>
+  </main>
+  <script>
+    const image = id => `<img src="assets/${id}.png" alt="">`;
+    const slot = id => `<div class="slot"><div class="slot-pick">${image(id)}</div></div>`;
+    const portraits = (ids, side) => ids.map(id => `<div class="hook-portrait ${side}">${image(id)}</div>`);
+    document.querySelector('#hook-board').innerHTML = [
+      ...portraits(sample.draft.allies, 'radiant'),
+      '<div class="hook-portrait vacant"><span>?</span></div>',
+      ...portraits(sample.draft.enemies, 'dire'),
+    ].join('');
+    document.querySelector('#ally-slots').innerHTML = sample.draft.allies.map(slot).join('');
+    document.querySelector('#enemy-slots').innerHTML = sample.draft.enemies.map(slot).join('');
+    document.querySelector('#roster-grid').innerHTML = sample.roster.map(id => `
+      <div class="roster-card">${image(id)}<span>${sample.names[id]}</span></div>`).join('');
+    document.querySelector('#result-list').innerHTML = sample.results.map((item, index) => `
+      <li class="result-row"><span class="position">${index + 1}</span>${image(item.hero_id)}
+        <span class="result-name">${item.hero_name}</span><strong>${item.model_score.toFixed(3)}</strong></li>`).join('');
+
+    const tl = gsap.timeline({paused: true});
+    tl.from('.hook-copy', {opacity: 0, y: 18, duration: .4, ease: 'power2.out'}, .06)
+      .from('.hook-portrait:not(.vacant)', {opacity: 0, y: 16, duration: .36, stagger: .055, ease: 'power2.out'}, .12)
+      .from('.vacant', {scale: .9, opacity: 0, duration: .55, ease: 'power2.out'}, .38)
+      .from('.stage', {opacity: 0, y: 22, duration: .42, ease: 'power2.out'}, 3.27)
+      .set('.cursor', {x: 1418, y: 326}, 4.4)
+      .fromTo('.cursor', {opacity: 0}, {opacity: 1, duration: .2}, 4.4)
+      .to('.cursor', {x: 1492, y: 194, duration: .68, ease: 'power2.inOut'}, 4.5)
+      .to('.cursor-tip', {scale: .78, repeat: 1, yoyo: true, duration: .085}, 5.30)
+      .from('.allies .slot-pick', {opacity: 0, scale: .94, duration: .24, stagger: .055}, 5.36)
+      .from('.enemies .slot-pick', {opacity: 0, scale: .94, duration: .24, stagger: .055}, 5.72)
+      .set('.allies .empty-count', {opacity: 0}, 5.7)
+      .set('.allies .full-count', {opacity: 1}, 5.7)
+      .set('.enemies .empty-count', {opacity: 0}, 6.06)
+      .set('.enemies .full-count', {opacity: 1}, 6.06)
+      .set('.status-empty', {opacity: 0}, 6.06)
+      .set('.status-ready', {opacity: 1}, 6.06)
+      .set('.rank', {opacity: 1}, 6.06)
+      .to('.cursor', {x: 1452, y: 405, duration: .75, ease: 'power2.inOut'}, 7.82)
+      .to('.cursor-tip', {scale: .78, repeat: 1, yoyo: true, duration: .085}, 8.70)
+      .to('.cursor', {x: 1518, y: 444, opacity: 0, duration: .36}, 8.94)
+      .set('.status-ready', {opacity: 0}, 9.29)
+      .set('.status-ranked', {opacity: 1}, 9.29)
+      .from('.result-row', {opacity: 0, x: 20, duration: .32, stagger: .23, ease: 'power2.out'}, 9.29)
+      .from('.close-mark', {opacity: 0, scale: .85, duration: .45, ease: 'power2.out'}, 17.47)
+      .from('.close-inner h2, .close-inner p, .repo', {opacity: 0, y: 12, duration: .38, stagger: .1}, 17.56);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.lastpick = tl;
+  </script>
+</body>
+</html>

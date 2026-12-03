@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
   <script id="hero-data" type="application/json">{{ heroes | tojson }}</script>
   <script id="candidate-data" type="application/json">{{ candidate_pool | tojson }}</script>
+  {% if static_model|default(false) -%}
+  <script defer src="{{ url_for('static', filename='model.js') }}"></script>
+  {% endif -%}
   <script defer src="{{ url_for('static', filename='app.js') }}"></script>
   <script defer src="{{ url_for('static', filename='profile.js') }}"></script>
 </head>
@@ -18,7 +21,7 @@
   <div class="site-header-inner">
     <a class="wordmark" href="#draft" aria-label="LastPick draft">
       <span class="wordmark-icon" aria-hidden="true"><span></span></span>
-      Last<span>Pick</span>
+      <span class="wordmark-text">Last<span>Pick</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
       <a id="draft-link" href="#draft" aria-current="page">Draft</a>
@@ -29,18 +32,33 @@
 <main id="main-content" tabindex="-1">
   <section id="draft-view" class="view-panel" aria-labelledby="draft-title">
     <header class="view-heading">
-      <div>
+      <div class="draft-intro">
+        <p class="draft-kicker">Dota 2 Draft Assistant</p>
         <h1 id="draft-title">Find your carry<span>.</span></h1>
-        <p>Pick four heroes for each side and see which carries fit the draft.</p>
+        <p>Build the draft and see which position 1 carries fit your lineup.</p>
       </div>
-      <div class="controls heading-controls">
-        <button id="example" type="button">Example draft</button>
-        <button id="clear" type="button" class="quiet-button">Clear</button>
+      <div class="draft-art" aria-hidden="true">
+        <span></span><span></span><span></span>
       </div>
     </header>
 
     <div class="draft-layout">
       <div class="draft-main">
+        <section class="panel phase-panel" aria-labelledby="phase-title">
+          <div class="phase-toolbar">
+            <h2 id="phase-title">Pick phase</h2>
+            <div class="phase-control" role="group" aria-labelledby="phase-title">
+              <button type="button" data-phase="3" aria-pressed="false">Third pick<span>2 allies · 2 enemies</span></button>
+              <button type="button" data-phase="4" aria-pressed="false">Fourth pick<span>3 allies · 2 enemies</span></button>
+              <button type="button" data-phase="5" aria-pressed="true">Last pick<span>4 allies · 4 enemies</span></button>
+            </div>
+            <div class="controls draft-actions">
+              <button id="example" type="button">Example draft</button>
+              <button id="clear" type="button" class="quiet-button">Clear</button>
+            </div>
+          </div>
+          <p id="phase-status" role="status"></p>
+        </section>
         <div class="teams">
           <section class="team active" id="allies" aria-label="Your team">
             <button class="team-target" type="button" aria-pressed="true">
@@ -58,16 +76,19 @@
         <section id="ban-list" class="ban-list" aria-label="Banned heroes" hidden></section>
 
         <section class="hero-selector panel" aria-labelledby="roster-title">
-          <div class="roster-header">
-            <h2 id="roster-title">Hero roster</h2>
-            <div class="pick-mode" role="group" aria-label="Selection mode">
-              <button id="pick-mode" type="button" aria-pressed="true">Pick</button>
-              <button id="ban-mode" type="button" aria-pressed="false">Ban</button>
+          <div class="picker-controls">
+            <div class="roster-header">
+              <h2 id="roster-title">Hero roster</h2>
+              <label class="hero-search">
+                <input id="search" type="search" placeholder="Search hero or alias" aria-label="Search heroes">
+              </label>
+              <div class="pick-mode" role="group" aria-label="Selection mode">
+                <button id="pick-mode" type="button" aria-pressed="true">Pick</button>
+                <button id="ban-mode" type="button" aria-pressed="false">Ban</button>
+              </div>
             </div>
-          </div>
-          <div class="search-row">
-            <input id="search" type="search" placeholder="Search heroes" aria-label="Search heroes">
-            <p id="picker-hint">Picking for your team</p>
+            <p id="picker-hint" role="status">Picking for your team · 0 / 4</p>
+            <button id="picker-rank" class="primary-button" type="button" hidden>Rank carries</button>
           </div>
           <p id="no-heroes" hidden>No heroes match your search.</p>
           <div id="hero-grid"></div>
@@ -75,17 +96,23 @@
       </div>
 
       <aside class="draft-sidebar" aria-label="Recommendations and saved drafts">
-        <section class="panel recommendation-panel" aria-labelledby="results-title">
-          <h2 id="results-title">Recommended carries</h2>
-          <p class="model-note">ISP model scores for this draft</p>
+        <section id="recommendations" class="panel recommendation-panel" aria-labelledby="results-title">
+          <div class="recommendation-head">
+            <span class="panel-mark" aria-hidden="true"></span>
+            <div>
+              <h2 id="results-title" tabindex="-1">Recommended carries</h2>
+              <p class="model-note">Model scores for this phase</p>
+            </div>
+          </div>
+          <div class="recommendation-empty" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p id="status" class="draft-status" role="status" aria-live="polite">Add four heroes to each team.</p>
+          <section id="results" aria-label="Ranked carries" hidden><ol></ol></section>
           <label class="pool-filter">
             <input id="carry-pool" type="checkbox" aria-describedby="pool-hint">
             My carry pool only
           </label>
           <p id="pool-hint" class="model-note"></p>
           <button id="recommend" class="primary-button" type="button" disabled>Rank carries</button>
-          <p id="status" class="draft-status" role="status" aria-live="polite">Add four heroes to each team.</p>
-          <section id="results" aria-label="Ranked carries" hidden><ol></ol></section>
         </section>
 
         <section class="panel saved-panel" aria-labelledby="saved-title">

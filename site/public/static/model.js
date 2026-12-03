@@ -56,8 +56,13 @@
   }
 
   function rank(model, draft) {
+    const {allies, enemies} = draft;
+    if (!((allies.length === 2 || allies.length === 3) && enemies.length === 2 ||
+          allies.length === 4 && enemies.length === 4)) {
+      throw new Error('Draft needs 2/2, 3/2, or 4/4 visible allies/enemies.');
+    }
     const mapping = new Map(model.hero_ids.map((id, i) => [id, i + 1]));
-    const visible = new Set([...draft.allies, ...draft.enemies, ...draft.banned]);
+    const visible = new Set([...draft.allies, ...draft.enemies, ...(draft.banned ?? [])]);
     const favorites = draft.candidate_pool === undefined ? null : new Set(draft.candidate_pool);
     return model.candidate_pool.filter(id => !visible.has(id) && (!favorites || favorites.has(id))).map(id => ({
       hero_id: id, hero_name: model.names[id],
@@ -66,12 +71,15 @@
   }
 
   if (typeof module !== 'undefined') module.exports = {rank};
-  if (typeof window !== 'undefined') window.recommendCarry = async draft => {
-    if (!loaded) loaded = fetch('/static/model.json').then(response => {
-      if (!response.ok) throw new Error('Could not load the recommendation model.');
-      return response.json();
-    }).catch(error => { loaded = null; throw error; });
-    const recommendations = rank(await loaded, draft);
-    return {ok: true, json: async () => ({recommendations})};
-  };
+  if (typeof window !== 'undefined') {
+    const modelUrl = new URL('model.json', document.currentScript.src);
+    window.recommendCarry = async draft => {
+      if (!loaded) loaded = fetch(modelUrl).then(response => {
+        if (!response.ok) throw new Error('Could not load the recommendation model. Try again.');
+        return response.json();
+      }).catch(error => { loaded = null; throw error; });
+      const recommendations = rank(await loaded, draft);
+      return {ok: true, json: async () => ({recommendations})};
+    };
+  }
 })();

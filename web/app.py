@@ -5,6 +5,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
+from lastpick.models.carry import validate_visible_counts
 from lastpick.recommender.carry import DEFAULT_MODEL, load_model, rank_candidates
 from scripts import _bootstrap as _bootstrap
 
@@ -22,7 +23,7 @@ def create_app():
                 "id": row["id"],
                 "name": row["localized_name"],
                 "attribute": row["primary_attr"],
-                "image": f"/static/heroes/{row['id']}.png",
+                "image": f"static/heroes/{row['id']}.png",
             }
             for row in snapshot.values()
         ],
@@ -45,15 +46,17 @@ def create_app():
             values = body.get(field, [] if field == "banned" else None)
             if not isinstance(values, list):
                 return jsonify(error=f"{field} must be an array of hero IDs."), 400
-            if field != "banned" and len(values) != 4:
-                return jsonify(error=f"{field} must contain exactly 4 heroes."), 400
             if any(type(hero) is not int or hero not in known_ids for hero in values):
                 return jsonify(error=f"{field} contains an unknown or invalid hero ID."), 400
             if len(set(values)) != len(values):
                 return jsonify(error=f"{field} contains duplicate heroes."), 400
             groups[field] = values
+        try:
+            validate_visible_counts(groups["allies"], groups["enemies"])
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
         visible = groups["allies"] + groups["enemies"]
-        if len(set(visible)) != 8:
+        if len(set(visible)) != len(visible):
             return jsonify(error="The same hero cannot appear on both teams."), 400
         if set(visible) & set(groups["banned"]):
             return jsonify(error="A drafted hero cannot also be banned."), 400

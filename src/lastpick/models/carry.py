@@ -119,11 +119,14 @@ class CarryModel(nn.Module):
         return self.network(values).squeeze(1)
 
 
-# converts hero ids into model indices and fills empty slots with zeros
-def encode_draft(candidate_id, ally_ids, enemy_ids, hero_to_index):
-    # accepts the visible pick counts used by the training dataset
+def validate_visible_counts(ally_ids, enemy_ids):
     if (len(ally_ids), len(enemy_ids)) not in {(2, 2), (3, 2), (4, 4)}:
         raise ValueError("draft needs 2/2, 3/2, or 4/4 visible allies/enemies")
+
+
+# converts hero ids into model indices and fills empty slots with zeros
+def encode_draft(candidate_id, ally_ids, enemy_ids, hero_to_index):
+    validate_visible_counts(ally_ids, enemy_ids)
     visible = [candidate_id] + ally_ids + enemy_ids
     # a hero cannot appear more than once in the same draft
     if len(set(visible)) != len(visible):

@@ -1,0 +1,8 @@
+{
+  "name": "lastpick-launch",
+  "private": true,
+  "scripts": {
+    "check": "npx hyperframes@0.8.46 check",
+    "render": "npx hyperframes@0.8.46 render --quality delivery --output ../brag.mp4"
+  }
+}

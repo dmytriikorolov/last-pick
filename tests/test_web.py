@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
+from lastpick.legacy.export_site import export_site
 from web.app import create_app
 
 # creates the app and loads its model once
@@ -21,7 +22,9 @@ def draft():
 
 # checks that the page and top five response work
 def test_page_and_recommendations():
-    assert client.get("/").status_code == 200
+    page = client.get("/")
+    assert page.status_code == 200
+    assert b'<script defer src="/static/model.js">' not in page.data
     response = client.post("/api/recommend", json=draft())
     assert response.status_code == 200
     rows = response.json["recommendations"]
@@ -95,7 +98,10 @@ def test_static_model_matches_flask_with_carry_pool():
     drafts = []
     for index in range(12):
         heroes = rng.sample(recommender["hero_ids"], 11)
-        body = {"allies": heroes[:4], "enemies": heroes[4:8], "banned": heroes[8:]}
+        ally_count, enemy_count = ((2, 2), (3, 2), (4, 4))[index % 3]
+        body = {"allies": heroes[:ally_count], "enemies": heroes[4 : 4 + enemy_count]}
+        if index % 4:
+            body["banned"] = heroes[8:]
         if index % 2:
             body["candidate_pool"] = rng.sample(recommender["pool"], 8)
         drafts.append(body)
@@ -122,3 +128,23 @@ def test_static_model_matches_flask_with_carry_pool():
         assert [row["model_score"] for row in actual] == pytest.approx(
             [row["model_score"] for row in expected], abs=1e-6
         )
+
+
+def test_static_export_matches_snapshot_with_relative_assets(tmp_path):
+    export_site(tmp_path)
+    committed = Path(__file__).resolve().parents[1] / "site/public"
+    html = (tmp_path / "index.html").read_text()
+    assert 'src="static/model.js"' in html
+    assert 'src="static/app.js"' in html
+    assert 'href="static/style.css"' in html
+    assert '"image": "static/heroes/' in html
+    for file in (
+        "index.html",
+        "static/app.js",
+        "static/style.css",
+        "static/profile.js",
+        "static/profile.css",
+        "static/model.js",
+        "static/model.json",
+    ):
+        assert (tmp_path / file).read_bytes() == (committed / file).read_bytes(), file

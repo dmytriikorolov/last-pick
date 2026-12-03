@@ -21,9 +21,12 @@ files. Once cached, the page and recommendations need no internet access.
 
 ## Draft and My Dota
 
-Choose a team and fill four slots. Use the Pick/Ban switch or right-click a hero
-to manage bans. Save and reopen named drafts, or copy a link that shares picks
-and bans. Saved drafts and favorites stay in your browser.
+Choose the third pick (2v2), fourth pick (3v2), or last pick (4v4) and fill the
+visible slots. The picker switches to the other team when the first fills. Search
+by hero name or shorthand such as `KOTL` and press Enter to select a unique match.
+Use the Pick/Ban switch or right-click a hero to manage bans. Remove a picked hero
+from its slot before banning it. Saved drafts and share links store the phase with
+the picks and bans. Saved drafts and favorites stay in your browser.
 
 Open My Dota for a six-month calendar and recent matches. Try the example or
 load a public OpenDota account by ID, OpenDota player link, or numeric Steam profile link. The profile
@@ -33,8 +36,11 @@ up to eight supported heroes by matches played in the displayed period, with
 recent play breaking ties. The draft filter includes those heroes and your
 starred favorites. You can turn it off to see the full model pool.
 
-The recommendation button enables at 4v4 and ranks up to five available heroes
-from the ISP checkpoint. The real profile needs an internet connection.
+The recommendation button enables once the selected phase is filled and ranks up
+to five available heroes from the ISP checkpoint. On smaller screens, Rank carries also appears in the
+sticky roster controls. With the carry-pool filter enabled, the panel shows how
+many supported pool heroes are available after picks and bans. The real profile
+needs an internet connection.
 
 ```sh
 curl -X POST http://127.0.0.1:5000/api/recommend \
@@ -45,8 +51,9 @@ curl -X POST http://127.0.0.1:5000/api/recommend \
 Response: `{"recommendations":[{"hero_id":48,"hero_name":"Luna","model_score":0.55},...]}`
 (example shape only; actual ranking and scores come from the checkpoint).
 Invalid input returns HTTP 400 with an `error` message. IDs must be integers known
-to the model. Both teams need exactly four unique heroes with no overlap or banned
-picks. Recommendations exclude all picks and bans from the checkpoint pool.
+to the model. Visible counts must be 2 allies and 2 enemies, 3 allies and 2 enemies,
+or 4 allies and 4 enemies. Each hero can appear once across the picks and bans.
+Recommendations exclude all picks and bans from the checkpoint pool.
 An optional `candidate_pool` array restricts the ranking to those IDs.
 
 Run integration tests against the actual final checkpoint and cached portraits:
@@ -76,7 +83,8 @@ python -m scripts.export_web_site --output dist
 python -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000, choose Example draft, then RECOMMEND CARRY.
+Open http://localhost:8000, choose Example draft, then Rank carries. The static
+export also works when hosted under a subdirectory.
 Rebuilding locally does not publish a site. The test suite compares the static
 model with Flask, including the optional carry pool, when Node.js is installed.
 

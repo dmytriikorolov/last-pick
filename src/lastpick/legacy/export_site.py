@@ -25,7 +25,7 @@ def export_site(output):
                 "id": row["id"],
                 "name": row["localized_name"],
                 "attribute": row["primary_attr"],
-                "image": f"/static/heroes/{row['id']}.png",
+                "image": f"static/heroes/{row['id']}.png",
             }
             for row in snapshot.values()
         ],
@@ -58,12 +58,10 @@ def export_site(output):
         loader=FileSystemLoader(ROOT / "web/templates"), autoescape=select_autoescape()
     )
     html = env.get_template("index.html").render(
-        heroes=heroes, candidate_pool=pool, url_for=lambda endpoint, filename: f"/static/{filename}"
-    )
-    html = html.replace(
-        '<script defer src="/static/app.js"></script>',
-        '<script defer src="/static/model.js"></script>\n'
-        '  <script defer src="/static/app.js"></script>',
+        heroes=heroes,
+        candidate_pool=pool,
+        static_model=True,
+        url_for=lambda endpoint, filename: f"static/{filename}",
     )
     (output / "index.html").write_text(html)
     print(f"Exported site to {output}")
